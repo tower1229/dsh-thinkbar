@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { satisfies } from 'semver'
 import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -39,13 +40,14 @@ describe('published package contract', () => {
     expect(JSON.stringify(manifest)).not.toContain('./src/')
   })
 
-  it('pins the DSH 0.2 peer surface', () => {
+  it('keeps both UI peers aligned with the DSH minimum', () => {
+    expect(manifest.engines.dsh).toBe('>=0.3.0-rc.2')
     expect(manifest.peerDependencies).toEqual({
-      '@deepseek-ai/cordis': '~4.1.0',
-      '@deepseek-ai/dsh-client-ui-conversation': '^0.2.2-rc.1',
-      '@deepseek-ai/dsh-client-ui-model-selection': '^0.2.2-rc.1',
-      react: '^18.2.0',
-      'react-dom': '^18.2.0',
+      '@deepseek-ai/cordis': '~4.1.0 || ~4.2.0',
+      '@deepseek-ai/dsh-client-ui-conversation': manifest.engines.dsh,
+      '@deepseek-ai/dsh-client-ui-model-selection': manifest.engines.dsh,
+      react: '^18.2.0 || ^19.0.0',
+      'react-dom': '^18.2.0 || ^19.0.0',
     })
     expect(manifest.peerDependenciesMeta).toEqual({
       '@deepseek-ai/dsh-client-ui-conversation': { optional: true },
@@ -53,16 +55,14 @@ describe('published package contract', () => {
     })
   })
 
-  it('stays compatible with the runtime version the DSH compatibility gate evaluates', async () => {
-    const { satisfies } = await import('semver') as unknown as {
-      satisfies(version: string, range: string, options: { includePrerelease: boolean }): boolean
-    }
-    for (const range of [
-      manifest.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
-      manifest.peerDependencies['@deepseek-ai/dsh-client-ui-model-selection'],
-    ]) {
-      expect(satisfies('0.2.2-rc.1', range, { includePrerelease: true })).toBe(true)
-    }
-    expect(satisfies('0.1.2-alpha.4', manifest.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'], { includePrerelease: true })).toBe(false)
+  it.each([
+    ['0.2.2-rc.1', false],
+    ['0.3.0-rc.1', false],
+    ['0.3.0-rc.2', true],
+    ['0.3.0', true],
+    ['0.4.0-rc.1', true],
+    ['1.0.0', true],
+  ] as const)('evaluates DSH %s against the minimum', (version, allowed) => {
+    expect(satisfies(version, manifest.engines.dsh, { includePrerelease: true })).toBe(allowed)
   })
 })

@@ -6,7 +6,7 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-thinkbar.svg?style=flat-square)](https://www.npmjs.com/package/dsh-thinkbar)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![DSH Compatibility](https://img.shields.io/badge/DSH-0.2.2--rc.1-8a2be2?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH Compatibility](https://img.shields.io/badge/DSH-%3E%3D0.3.0--rc.2-8a2be2?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178c6?style=flat-square)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.19.0-brightgreen.svg?style=flat-square)](https://nodejs.org)
 
@@ -40,13 +40,13 @@
 
 | 依赖项 | 要求版本 | 说明 |
 | :--- | :--- | :--- |
-| **DeepSeek Harness** | `0.2.2-rc.1`（及其后的任意 `0.2.x`） | 依赖 0.2 的 Conversation 投影引擎与 `assistant/live-chunk` 流式事件 |
+| **DeepSeek Harness** | `>=0.3.0-rc.2` | 依赖 Conversation 投影引擎与 `assistant/live-chunk` 流式事件 |
 | **Profile** | 标准 DSH `web` Profile | 需启用官方模型选择插件 |
 | **Node.js** | `^22.19.0` \|\| `>=24.0.0` | 推荐 LTS 版本 |
 | **包管理器** | `pnpm` (>= 9.0) | DSH 推荐工作流 |
 
 > [!IMPORTANT]
-> 当前版本适配 DSH `0.2` 客户端接口（`^0.2.2-rc.1`）。DSH `0.1.x` 的实时输出是 `assistant/chunk` 与折叠的 `chunkrow/*` 事件，`0.2.0` 不再消费这些事件；若仍在使用 DSH `0.1.2-alpha.4`，请继续使用 `dsh-thinkbar@0.1.4`。
+> DSH 版本检查只设下限，后续预发布版和正式版均可通过。若新版变更了会话事件或模型选择器，指示器可能需要适配。
 
 ---
 
@@ -123,7 +123,7 @@ pnpm dsh plugin --profile web remove dsh-thinkbar
 | 现象 | 可能原因 | 解决办法 |
 | :--- | :--- | :--- |
 | **安装后页面无变化** | 未重启 Profile 或 Bundle 未生效 | 重启 Web Profile，并通过 `pnpm dsh --profile web --dump-config` 确认插件存在。 |
-| **client bundle 加载失败** | DSH 版本不匹配 | 确认 DSH 为 `0.2.2-rc.1` 或其后的 `0.2.x` 版本，检查浏览器控制台与服务端 stderr。 |
+| **client bundle 加载失败** | DSH 版本或接口不兼容 | 确认 DSH 版本至少为 `0.3.0-rc.2`，检查浏览器控制台与服务端 stderr。 |
 | **控制台出现兼容性告警** | 缺少模型选择器或存在冲突按钮 | 确认已启用官方模型选择插件，且无其他插件在右侧 Slot 插入同名菜单按钮。 |
 | **模型回答时指示器未激活** | 本次回答未产生 reasoning 块 | 指示器仅在收到 reasoning 事件后激活，直接输出正文或 Tool 调用时保持待机。 |
 | **卸载后残留显示** | 进程缓存未释放 | 执行卸载命令后必须重启 Profile 服务。 |
